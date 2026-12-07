@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-generalized-flowedit"
+description = "FlowEdit (inversion-free text-based image editing) for flow-matching DiTs: Qwen Image, Z-Image, FLUX.1-dev, Anima, Krea 2, MOSS Image and more."
+version = "0.2.0"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/davidledo/ComfyUI_Generalized-FlowEdit"
+
+[tool.comfy]
+PublisherId = "davidledo"
+DisplayName = "ComfyUI_Generalized-FlowEdit"
+Icon = ""

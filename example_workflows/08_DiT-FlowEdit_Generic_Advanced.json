@@ -1,0 +1,1203 @@
+{
+  "id": "c09bd95a-4679-523d-9a6c-20bf462633e6",
+  "revision": 0,
+  "last_node_id": 26,
+  "last_link_id": 23,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -1560,
+        -420
+      ],
+      "size": [
+        1180,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# DiT-FlowEdit: generic template (any flow DiT)\n\nA starting point for any rectified-flow model in ComfyUI. Shown with Z-Image base; to use another model:\n\n1. Swap the loaders in group 1.\n2. Distilled model (Turbo, FLUX-dev)? Replace the CFG guider with the basic **DiT-FlowEdit Guider**.\n3. Set the CFG values, steps, `skip_steps` and `refine_steps` from the table in the Steps note.\n4. Optional: enable the shift override (Ctrl+B). `ModelSamplingAuraFlow` suits models with timestep multiplier 1 (Qwen, Z-Image, Anima, Krea 2, MOSS). Use `ModelSamplingSD3` for Wan, HunyuanVideo, SD3 or HiDream, and `ModelSamplingFlux` for FLUX. It must stay *before* Reverse Model Pred.\n\nUses **DiT-FlowEdit Sampler (Advanced)**: `ab2` costs the same as Euler; `heun_2s`, `kutta3_3s`, `rk4_4s` cost 2-4× per step. `eta` adds noise churn (try 0.1-0.3)."
+      ],
+      "title": "Read me",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "MarkdownNote",
+      "pos": [
+        -340,
+        -420
+      ],
+      "size": [
+        760,
+        300
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Status: tested** with Z-Image base; every model in the Steps table was tested with its own example workflow.\n\n**Won't work with**: models that are not rectified flow (SD1.5, SDXL), Cosmos-Predict2 video models, and Wan 2.2 14B, which switches between two models mid-schedule. The advanced integrators and `eta` go beyond the paper; the churn follows the rectified-flow noise injection of [RES4LYF](https://github.com/ClownsharkBatwing/RES4LYF) (ClownsharkBatwing).\n\n**Credits**: FlowEdit by Kulikov, Kleiner, Huberman-Spiegelglas & Michaeli ([paper](https://arxiv.org/abs/2412.08629), [code](https://github.com/fallenshock/FlowEdit)). Node design after **logtd**'s [ComfyUI-Fluxtapoz](https://github.com/logtd/ComfyUI-Fluxtapoz) and [ComfyUI-HunyuanLoom](https://github.com/logtd/ComfyUI-HunyuanLoom)."
+      ],
+      "title": "Status and credits",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 3,
+      "type": "UNETLoader",
+      "pos": [
+        -1560,
+        0
+      ],
+      "size": [
+        360,
+        82
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "z_image_bf16.safetensors",
+        "default"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 4,
+      "type": "CLIPLoader",
+      "pos": [
+        -1560,
+        120
+      ],
+      "size": [
+        360,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen_3_4b.safetensors",
+        "lumina2",
+        "default"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 5,
+      "type": "VAELoader",
+      "pos": [
+        -1560,
+        290
+      ],
+      "size": [
+        360,
+        58
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            3,
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "ae.safetensors"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 6,
+      "type": "MarkdownNote",
+      "pos": [
+        -1560,
+        390
+      ],
+      "size": [
+        360,
+        330
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Model files**\n\n- `diffusion_models`: [z_image_bf16.safetensors](https://huggingface.co/Comfy-Org/z_image/resolve/main/split_files/diffusion_models/z_image_bf16.safetensors)\n- `text_encoders`: [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors)\n- `vae`: [ae.safetensors](https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/vae/ae.safetensors)\n\nPick your own files if the names differ.\n\nCLIPLoader type: `lumina2`."
+      ],
+      "title": "Model files",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 7,
+      "type": "LoadImage",
+      "pos": [
+        -1160,
+        0
+      ],
+      "size": [
+        320,
+        330
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "flow-edit-example.jpg",
+        "image"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "ImageScaleToTotalPixels",
+      "pos": [
+        -1160,
+        370
+      ],
+      "size": [
+        320,
+        106
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScaleToTotalPixels"
+      },
+      "widgets_values": [
+        "lanczos",
+        1.0,
+        32
+      ]
+    },
+    {
+      "id": 9,
+      "type": "VAEEncode",
+      "pos": [
+        -1160,
+        520
+      ],
+      "size": [
+        320,
+        46
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEEncode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 10,
+      "type": "MarkdownNote",
+      "pos": [
+        -1160,
+        610
+      ],
+      "size": [
+        320,
+        190
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Source image**\n\nThe image you want to edit. The example photo is `assets/flow-edit-example.jpg` in this pack: copy it into `ComfyUI/input`.\n\nIt is scaled to about 1 megapixel, keeping the aspect ratio, in multiples of 32."
+      ],
+      "title": "Source image",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 11,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -800,
+        0
+      ],
+      "size": [
+        440,
+        150
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "A photo of a Maine Coon cat sitting on a park bench."
+      ],
+      "title": "Source prompt (describes the input image)",
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 12,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -800,
+        180
+      ],
+      "size": [
+        440,
+        90
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "Source negative",
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 13,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -800,
+        300
+      ],
+      "size": [
+        440,
+        150
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "A photo of a black raven sitting on a park bench."
+      ],
+      "title": "Target prompt (describes the edit)",
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 14,
+      "type": "CLIPTextEncode",
+      "pos": [
+        -800,
+        480
+      ],
+      "size": [
+        440,
+        90
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "Target negative",
+      "color": "#322",
+      "bgcolor": "#533"
+    },
+    {
+      "id": 15,
+      "type": "MarkdownNote",
+      "pos": [
+        -800,
+        600
+      ],
+      "size": [
+        440,
+        170
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Prompts**\n\nThe **source** prompt describes the input image as it is; the **target** prompt is the same description with your edit applied. Keep the wording close so only the edited parts change.\n\nNegatives are optional; leave them empty or add the usual negatives for this model."
+      ],
+      "title": "Prompts",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 16,
+      "type": "ModelSamplingAuraFlow",
+      "pos": [
+        -300,
+        0
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ModelSamplingAuraFlow"
+      },
+      "widgets_values": [
+        3.0,
+        "flow"
+      ],
+      "title": "Shift override (bypassed, Ctrl+B to enable)"
+    },
+    {
+      "id": 17,
+      "type": "DiTFlowEditReverseModelPred",
+      "pos": [
+        -300,
+        120
+      ],
+      "size": [
+        340,
+        46
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 9
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            10,
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DiTFlowEditReverseModelPred",
+        "cnr_id": "comfyui-dit-flowedit"
+      },
+      "widgets_values": [],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 18,
+      "type": "DiTFlowEditGuiderCFG",
+      "pos": [
+        -300,
+        210
+      ],
+      "size": [
+        340,
+        190
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 10
+        },
+        {
+          "name": "source_pos",
+          "type": "CONDITIONING",
+          "link": 11
+        },
+        {
+          "name": "source_neg",
+          "type": "CONDITIONING",
+          "link": 12
+        },
+        {
+          "name": "target_pos",
+          "type": "CONDITIONING",
+          "link": 13
+        },
+        {
+          "name": "target_neg",
+          "type": "CONDITIONING",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DiTFlowEditGuiderCFG",
+        "cnr_id": "comfyui-dit-flowedit"
+      },
+      "widgets_values": [
+        3.0,
+        5.0
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 19,
+      "type": "DiTFlowEditSamplerAdvanced",
+      "pos": [
+        -300,
+        440
+      ],
+      "size": [
+        340,
+        180
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DiTFlowEditSamplerAdvanced",
+        "cnr_id": "comfyui-dit-flowedit"
+      },
+      "widgets_values": [
+        "ab2",
+        0.0,
+        4,
+        10,
+        42,
+        "fixed"
+      ],
+      "color": "#233",
+      "bgcolor": "#355"
+    },
+    {
+      "id": 20,
+      "type": "MarkdownNote",
+      "pos": [
+        -300,
+        660
+      ],
+      "size": [
+        340,
+        420
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**How FlowEdit works**\n\nFlowEdit edits a real image without inverting it. Every step it noises the source latent, asks the model for the velocity under the **source** prompt and under the **target** prompt, and moves the image along the difference.\n\n- **Reverse Model Pred** makes the model return raw velocity. It keeps the model's own schedule; to change the shift, put a core `ModelSampling*` node *before* it.\n- **skip_steps**: how many of the noisiest steps to skip. Higher keeps more of the source.\n- **refine_steps**: the last steps run on the target prompt only. Higher gives a cleaner but freer result.\n- Rule of thumb for N steps: skip about 0.2·N, refine about 0.4·N.\n- `DisableNoise` is required: the sampler makes its own noise from `seed`."
+      ],
+      "title": "How FlowEdit works",
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 21,
+      "type": "BasicScheduler",
+      "pos": [
+        100,
+        0
+      ],
+      "size": [
+        320,
+        106
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicScheduler"
+      },
+      "widgets_values": [
+        "simple",
+        16,
+        1.0
+      ]
+    },
+    {
+      "id": 22,
+      "type": "DisableNoise",
+      "pos": [
+        100,
+        150
+      ],
+      "size": [
+        320,
+        26
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DisableNoise"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 23,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        100,
+        220
+      ],
+      "size": [
+        320,
+        106
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 16
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 17
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 18
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 19
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            21
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 24,
+      "type": "VAEDecode",
+      "pos": [
+        100,
+        370
+      ],
+      "size": [
+        320,
+        46
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 21
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 25,
+      "type": "SaveImage",
+      "pos": [
+        480,
+        0
+      ],
+      "size": [
+        560,
+        400
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "DiT-FlowEdit/Generic"
+      ]
+    },
+    {
+      "id": 26,
+      "type": "MarkdownNote",
+      "pos": [
+        480,
+        440
+      ],
+      "size": [
+        560,
+        280
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Starting values**\n\n| Model | Guider | CFG src/tgt | Steps | skip/refine |\n|---|---|---|---|---|\n| Qwen Image | CFG | 1.5 / 5.0 | 12 | 3 / 7 |\n| Z-Image | CFG | 3.0 / 5.0 | 16 | 4 / 10 |\n| Z-Image-Turbo | basic | - | 8 | 2 / 4 |\n| FLUX.1-dev | basic + FluxGuidance | 1.5 / 5.5 | 28 | 4 / 0 |\n| Anima | CFG | 5.0 / 9.0 | 30 | 9 / 15 |\n| Krea 2 Turbo | basic | - | 8 | 2 / 3 |\n| MOSS Image | CFG | 3.5 / 7.0 | 25 | 5 / 10 |\n\nValues are for an object swap like this one; style changes usually need a higher `target_cfg` or fewer `skip_steps`."
+      ],
+      "title": "Steps",
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      7,
+      0,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      8,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      5,
+      0,
+      9,
+      1,
+      "VAE"
+    ],
+    [
+      4,
+      4,
+      0,
+      11,
+      0,
+      "CLIP"
+    ],
+    [
+      5,
+      4,
+      0,
+      12,
+      0,
+      "CLIP"
+    ],
+    [
+      6,
+      4,
+      0,
+      13,
+      0,
+      "CLIP"
+    ],
+    [
+      7,
+      4,
+      0,
+      14,
+      0,
+      "CLIP"
+    ],
+    [
+      8,
+      3,
+      0,
+      16,
+      0,
+      "MODEL"
+    ],
+    [
+      9,
+      16,
+      0,
+      17,
+      0,
+      "MODEL"
+    ],
+    [
+      10,
+      17,
+      0,
+      18,
+      0,
+      "MODEL"
+    ],
+    [
+      11,
+      11,
+      0,
+      18,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      12,
+      12,
+      0,
+      18,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      13,
+      13,
+      0,
+      18,
+      3,
+      "CONDITIONING"
+    ],
+    [
+      14,
+      14,
+      0,
+      18,
+      4,
+      "CONDITIONING"
+    ],
+    [
+      15,
+      17,
+      0,
+      21,
+      0,
+      "MODEL"
+    ],
+    [
+      16,
+      22,
+      0,
+      23,
+      0,
+      "NOISE"
+    ],
+    [
+      17,
+      18,
+      0,
+      23,
+      1,
+      "GUIDER"
+    ],
+    [
+      18,
+      19,
+      0,
+      23,
+      2,
+      "SAMPLER"
+    ],
+    [
+      19,
+      21,
+      0,
+      23,
+      3,
+      "SIGMAS"
+    ],
+    [
+      20,
+      9,
+      0,
+      23,
+      4,
+      "LATENT"
+    ],
+    [
+      21,
+      23,
+      0,
+      24,
+      0,
+      "LATENT"
+    ],
+    [
+      22,
+      5,
+      0,
+      24,
+      1,
+      "VAE"
+    ],
+    [
+      23,
+      24,
+      0,
+      25,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1. Models",
+      "bounding": [
+        -1580,
+        -60,
+        400,
+        800
+      ],
+      "color": "#3f3f5f",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2. Source image",
+      "bounding": [
+        -1180,
+        -60,
+        360,
+        880
+      ],
+      "color": "#3f5f3f",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3. Prompts",
+      "bounding": [
+        -820,
+        -60,
+        480,
+        850
+      ],
+      "color": "#3f5f5f",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4. DiT-FlowEdit",
+      "bounding": [
+        -320,
+        -60,
+        380,
+        1160
+      ],
+      "color": "#335f5f",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "5. Sample and save",
+      "bounding": [
+        80,
+        -60,
+        980,
+        800
+      ],
+      "color": "#5f5f3f",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        1700,
+        600
+      ]
+    }
+  },
+  "version": 0.4
+}
